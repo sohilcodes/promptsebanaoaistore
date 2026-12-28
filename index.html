@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D10" />
+  <title>NovaStore — Fast, Clean App Discovery</title>
+  <style>
+    /* =========================================
+       1. DESIGN TOKENS & RESET
+       ========================================= */
+    :root {
+      --bg: #0B0D10;
+      --bg-elevated: #11151C;
+      --card: #141820;
+      --card-hover: #191E29;
+      --surface: #1B212E;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --text: #F4F7FB;
+      --text-muted: #98A2B3;
+      --text-dim: #6B7689;
+
+      --cyan: #00F0FF;
+      --cyan-soft: rgba(0, 240, 255, 0.12);
+      --cyan-glow: rgba(0, 240, 255, 0.35);
+
+      --gold: #FFB800;
+      --gold-soft: rgba(255, 184, 0, 0.14);
+
+      --emerald: #00E676;
+      --emerald-dark: #00C864;
+      --emerald-soft: rgba(0, 230, 118, 0.14);
+      --emerald-glow: rgba(0, 230, 118, 0.38);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+
+      --header-h: 64px;
+      --bottom-nav-h: 68px;
+      --max-w: 1180px;
+
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 420px at 12% -8%, rgba(0, 240, 255, 0.08), transparent 60%),
+        radial-gradient(700px 380px at 92% 4%, rgba(0, 230, 118, 0.06), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+    }
+
+    /* =========================================
+       2. LAYOUT CONTAINER
+       ========================================= */
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* =========================================
+       3. STICKY TOP HEADER
+       ========================================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 16, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: var(--header-h);
+      padding-top: 2px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.24), rgba(0, 230, 118, 0.18));
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: var(--cyan);
+    }
+
+    .brand-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-name span {
+      color: var(--cyan);
+      text-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 520px;
+      margin-left: auto;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 38px 0 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-input:focus {
+      border-color: rgba(0, 240, 255, 0.65);
+      background: #171C26;
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+    }
+
+    .search-wrap:focus-within .search-icon {
+      color: var(--cyan);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .search-clear:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-left: 10px;
+    }
+
+    .desktop-nav-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .desktop-nav-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .desktop-nav-btn.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    /* =========================================
+       4. FEATURED HERO BANNER
+       ========================================= */
+    .hero-section {
+      padding-top: 18px;
+      transition: opacity 0.25s ease;
+    }
+
+    .hero-section.hidden {
+      display: none;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(125deg, #161C28 0%, #10151F 52%, #0D1917 100%);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      cursor: pointer;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s var(--ease), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(360px 200px at 88% 15%, rgba(0, 240, 255, 0.16), transparent 65%),
+        radial-gradient(300px 180px at 10% 100%, rgba(0, 230, 118, 0.12), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 240, 255, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), 0 0 32px rgba(0, 240, 255, 0.1);
+    }
+
+    .hero-top {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .hero-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 19px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 2rem;
+      position: relative;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      border: 1px solid rgba(255, 184, 0, 0.32);
+      color: var(--gold);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.28rem, 3.2vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .hero-tagline {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-bottom {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .stat-chip.rating {
+      color: var(--gold);
+    }
+
+    .stat-chip.verified {
+      color: var(--cyan);
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--emerald), #00C96A);
+      color: #06140C;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 24px var(--emerald-glow);
+      transition: transform 0.18s var(--ease), filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-hero:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(0, 230, 118, 0.5);
+    }
+
+    .btn-hero:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================
+       5. CATEGORY PILLS
+       ========================================= */
+    .categories-section {
+      padding: 18px 0 8px;
+    }
+
+    .category-scroll {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.22s var(--ease);
+    }
+
+    .cat-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+    }
+
+    .cat-pill.active {
+      color: #051317;
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 4px 18px var(--cyan-glow);
+      font-weight: 700;
+    }
+
+    /* =========================================
+       6. APP CATALOG HEADER & GRID
+       ========================================= */
+    .catalog-section {
+      padding-top: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-count {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .app-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.22s var(--ease), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      animation: cardIn 0.36s var(--ease) both;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .app-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(0, 240, 255, 0.26);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .app-card:active {
+      transform: scale(0.985);
+    }
+
+    .app-icon-tile {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 1.65rem;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .app-icon-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .app-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .app-dev {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 7px;
+    }
+
+    .app-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .cat-tag {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .meta-rating {
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .btn-get {
+      flex-shrink: 0;
+      min-width: 68px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(0, 230, 118, 0.34);
+      color: var(--emerald);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      transition: all 0.2s var(--ease);
+    }
+
+    .btn-get:hover {
+      background: var(--emerald);
+      color: #06140C;
+      box-shadow: 0 0 18px var(--emerald-glow);
+    }
+
+    .btn-get:active {
+      transform: scale(0.95);
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .empty-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .empty-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .empty-text {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .btn-reset {
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       7. APP DETAILS MODAL / BOTTOM SHEET
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 9, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90dvh;
+      background: #12161E;
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.34s var(--ease);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 10px auto 4px;
+      flex-shrink: 0;
+    }
+
+    .sheet-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 18px 10px;
+      flex-shrink: 0;
+    }
+
+    .sheet-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .sheet-body {
+      padding: 4px 20px 20px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .detail-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 2.1rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .detail-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+
+    .detail-dev {
+      color: var(--cyan);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .detail-cat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .detail-pill {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .detail-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 13px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .d-stat-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .d-stat-val.gold {
+      color: var(--gold);
+    }
+
+    .d-stat-label {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .detail-block {
+      margin-bottom: 20px;
+    }
+
+    .detail-heading {
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 9px;
+      color: var(--text);
+    }
+
+    .detail-desc {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .whats-new-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .whats-new-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .whats-new-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.52em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald-glow);
+    }
+
+    /* Horizontal CSS Mockup Screenshots */
+    .preview-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .preview-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mock-phone {
+      flex: 0 0 132px;
+      height: 224px;
+      border-radius: 18px;
+      background: #0B0E14;
+      border: 1px solid var(--border-strong);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mock-glow {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      top: -36px;
+      right: -28px;
+      filter: blur(26px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .mock-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.58rem;
+      color: var(--text-dim);
+      font-weight: 700;
+      position: relative;
+    }
+
+    .mock-notch {
+      width: 28px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .mock-ui {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      margin: auto 0;
+    }
+
+    .mock-bar {
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .mock-bar.short {
+      width: 58%;
+    }
+
+    .mock-bar.med {
+      width: 82%;
+    }
+
+    .mock-card {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mock-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 44px;
+      padding-top: 4px;
+    }
+
+    .mock-col {
+      flex: 1;
+      border-radius: 4px 4px 2px 2px;
+      opacity: 0.85;
+    }
+
+    .mock-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    /* Sticky Modal Download Footer */
+    .sheet-footer {
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 19, 26, 0.96);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .btn-download-apk {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--emerald), #00C864);
+      color: #05160C;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 10px 30px var(--emerald-glow);
+      transition: transform 0.18s var(--ease), filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-download-apk:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 12px 34px rgba(0, 230, 118, 0.52);
+    }
+
+    .btn-download-apk:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-download-apk:disabled {
+      cursor: default;
+      opacity: 0.95;
+    }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-wrap.active {
+      display: flex;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .progress-meta .status-text {
+      color: var(--emerald);
+    }
+
+    .progress-meta .pct-text {
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 16px var(--emerald-glow);
+      transition: width 0.12s linear;
+    }
+
+    .download-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 8px;
+    }
+
+    /* =========================================
+       8. STICKY MOBILE BOTTOM NAVIGATION
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(11, 13, 16, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .nav-tab svg {
+      transition: transform 0.2s var(--ease);
+    }
+
+    .nav-tab.active {
+      color: var(--cyan);
+    }
+
+    .nav-tab.active svg {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.55));
+    }
+
+    .nav-tab.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 2.5px;
+      border-radius: 0 0 99px 99px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    /* =========================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================= */
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+
+      .hero-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 26px 28px;
+      }
+
+      .hero-top {
+        flex: 1;
+        align-items: center;
+      }
+
+      .hero-icon {
+        width: 82px;
+        height: 82px;
+        border-radius: 22px;
+        font-size: 2.4rem;
+      }
+
+      .hero-bottom {
+        border-top: none;
+        padding-top: 0;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
+      }
+
+      .app-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 24px;
+      }
+
+      .modal-sheet {
+        border-radius: 24px;
+        border-bottom: 1px solid var(--border-strong);
+        max-height: 86dvh;
+        transform: translateY(20px) scale(0.97);
+      }
+
+      .modal-backdrop.open .modal-sheet {
+        transform: translateY(0) scale(1);
+      }
+
+      .sheet-handle {
+        display: none;
+      }
+
+      .sheet-top-bar {
+        padding-top: 14px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 48px;
+      }
+
+      .desktop-nav {
+        display: flex;
+      }
+
+      .bottom-nav {
+        display: none;
+      }
+
+      .app-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================
+       1. STICKY TOP HEADER
+       ============================= -->
+  <header class="top-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brandLogo" aria-label="NovaStore Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Nova<span>Store</span></span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary">
+        <button class="desktop-nav-btn active" data-tab="home">Home</button>
+        <button class="desktop-nav-btn" data-tab="apps">Apps</button>
+        <button class="desktop-nav-btn" data-tab="games">Games</button>
+      </nav>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search apps, games, developers..."
+          autocomplete="off"
+          aria-label="Search apps, games, or developers"
+        />
+        <button id="searchClear" class="search-clear" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- =============================
+         2. FEATURED HERO BANNER
+         ============================= -->
+    <section class="hero-section" id="heroSection" aria-label="Featured App">
+      <div id="heroContainer"></div>
+    </section>
+
+    <!-- =============================
+         3. CATEGORY PILLS
+         ============================= -->
+    <section class="categories-section" aria-label="Categories">
+      <div class="category-scroll" id="categoryPills"></div>
+    </section>
+
+    <!-- =============================
+         4. APP CATALOG GRID
+         ============================= -->
+    <section class="catalog-section" aria-label="App Catalog">
+      <div class="section-head">
+        <h1 class="section-title" id="sectionTitle">Trending Apps</h1>
+        <span class="section-count" id="sectionCount">0 apps</span>
+      </div>
+      <div class="app-grid" id="appGrid"></div>
+    </section>
+  </main>
+
+  <!-- =============================
+       5. INTERACTIVE APP DETAILS MODAL
+       ============================= -->
+  <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-top-bar">
+        <span class="sheet-kicker" id="modalKicker">Verified APK</span>
+        <button class="modal-close" id="modalClose" aria-label="Close app details">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-body" id="modalBody"></div>
+
+      <div class="sheet-footer">
+        <button class="btn-download-apk" id="downloadBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+          <span id="downloadBtnText">DOWNLOAD APK</span>
+        </button>
+
+        <div class="progress-wrap" id="progressWrap" aria-live="polite">
+          <div class="progress-meta">
+            <span class="status-text" id="progressStatus">Downloading...</span>
+            <span class="pct-text" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <p class="download-note" id="downloadNote">SHA-256 checked • Fast direct mirror • Free & safe</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================
+       6. STICKY MOBILE BOTTOM NAV
+       ============================= -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button class="nav-tab active" data-tab="home">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-tab" data-tab="apps">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+      </svg>
+      <span>Apps</span>
+    </button>
+    <button class="nav-tab" data-tab="games">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+        <path d="M8 12h4M10 10v4"></path>
+        <circle cx="16" cy="11" r="1"></circle>
+        <circle cx="18" cy="13" r="1"></circle>
+      </svg>
+      <span>Games</span>
+    </button>
+    <button class="nav-tab" data-tab="search">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <span>Search</span>
+    </button>
+  </nav>
+
+  <script>
+    /* =====================================================================
+       EASY NO-CODE ADMIN / APP DATA ARRAY
+       ---------------------------------------------------------------------
+       Add, edit, or remove apps right here! No HTML or CSS changes needed.
+       - category: "Tools" | "AI Apps" | "Editing" | "Games" | "Productivity"
+       - featured: set true on ONE app to spotlight it in the Hero Banner.
+       - icon: inline SVG string OR a simple emoji (e.g., "🚀").
+       - downloadUrl: paste your real direct APK link (GitHub Releases, etc.)
+       ===================================================================== */
+    const APPS = [
+      {
+        id: "novamind-ai",
+        name: "NovaMind AI",
+        developer: "Vertex Labs",
+        category: "AI Apps",
+        version: "v3.2.0",
+        size: "28 MB",
+        rating: "4.9",
+        downloads: "500K+",
+        featured: true,
+        tagline: "Voice-to-notes, instant summaries & smart AI checklists offline.",
+        description: "NovaMind AI transforms messy voice memos, meeting audio, and quick thoughts into clean, structured notes in seconds. Organize ideas automatically with smart tags, action items, and one-tap PDF export.",
+        whatsNew: [
+          "Added lightning-fast offline voice transcription engine.",
+          "New dark OLED reading mode with electric cyan highlights.",
+          "Improved bullet-point summary accuracy for long recordings."
+        ],
+        accent: "#00F0FF",
+        accent2: "#0066FF",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6c0 2.1 1 3.9 2.6 5L9 17h6l.4-3c1.6-1.1 2.6-2.9 2.6-5a6 6 0 0 0-6-6Z"/><path d="M9.5 21h5"/><path d="M12 7v4M10 9h4"/></svg>`,
+        previews: ["Smart Notes", "AI Summary", "Voice Mode"],
+        downloadUrl: "#download-novamind-ai-v3.2.0.apk"
+      },
+      {
+        id: "lumina-edit",
+        name: "Lumina Edit",
+        developer: "Prism Studio",
+        category: "Editing",
+        version: "v2.8.4",
+        size: "42 MB",
+        rating: "4.8",
+        downloads: "1M+",
+        featured: false,
+        tagline: "One-tap AI photo enhancer, upscaler & cinematic color presets.",
+        description: "Restore blurry shots, boost dynamic range, and apply pro-grade dark moody filters without complex sliders. Lumina Edit processes high-resolution images cleanly right on your phone.",
+        whatsNew: [
+          "4x sharper portrait face recovery with zero plastic smoothing.",
+          "Added 12 new neon night-street LUT presets.",
+          "Faster batch export for Instagram & YouTube thumbnails."
+        ],
+        accent: "#FF5E7E",
+        accent2: "#FFB800",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></svg>`,
+        previews: ["Auto Enhance", "Pro Filters", "Before / After"],
+        downloadUrl: "#download-lumina-edit-v2.8.4.apk"
+      },
+      {
+        id: "codeforge-pro",
+        name: "CodeForge Pro",
+        developer: "ByteCraft Dev",
+        category: "Tools",
+        version: "v4.1.2",
+        size: "19 MB",
+        rating: "4.9",
+        downloads: "250K+",
+        featured: false,
+        tagline: "Pocket HTML/CSS/JS editor with instant live preview & Git sync.",
+        description: "Write, test, and preview websites directly from your Android phone. Features syntax highlighting for 40+ languages, auto-closing brackets, quick symbol bar, and one-tap local preview.",
+        whatsNew: [
+          "New split-screen live HTML preview for tablets and landscape.",
+          "Added quick keyboard bar for brackets, arrows, and semicolons.",
+          "Reduced APK footprint by 18% for faster startup."
+        ],
+        accent: "#00E676",
+        accent2: "#00B8D4",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/><path d="m14 4-4 16"/></svg>`,
+        previews: ["Syntax Editor", "Live Preview", "File Tree"],
+        downloadUrl: "#download-codeforge-pro-v4.1.2.apk"
+      },
+      {
+        id: "neon-dash",
+        name: "Neon Dash",
+        developer: "Orbit Play",
+        category: "Games",
+        version: "v1.9.5",
+        size: "64 MB",
+        rating: "4.7",
+        downloads: "2M+",
+        featured: false,
+        tagline: "High-speed retro cyberpunk runner with synthwave beats.",
+        description: "Sprint across glowing rooftops, dodge laser barriers, and chain drift combos to unlock custom hoverboards. Play completely offline with smooth 120Hz frame pacing.",
+        whatsNew: [
+          "New 'Midnight Highway' endless track with gravity jumps.",
+          "Added 5 unlockable neon runner skins.",
+          "Optimized battery usage for extended gameplay sessions."
+        ],
+        accent: "#A855F7",
+        accent2: "#00F0FF",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>`,
+        previews: ["Arcade Mode", "Skin Vault", "Leaderboard"],
+        downloadUrl: "#download-neon-dash-v1.9.5.apk"
+      },
+      {
+        id: "spendwise",
+        name: "SpendWise",
+        developer: "ClearLedger",
+        category: "Productivity",
+        version: "v2.4.1",
+        size: "14 MB",
+        rating: "4.8",
+        downloads: "400K+",
+        featured: false,
+        tagline: "Minimal daily expense tracker, budgets & instant CSV exports.",
+        description: "Log expenses in two taps and immediately see where your money goes with crisp dark-mode charts. Set monthly category limits, track recurring bills, and keep 100% of your data on your device.",
+        whatsNew: [
+          "Added instant multi-currency switch including INR (₹) & USD ($).",
+          "New weekly spending trend sparkline widget.",
+          "Biometric app lock for private financial records."
+        ],
+        accent: "#FFB800",
+        accent2: "#FF7A00",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-8"/><path d="M17 7h4v4"/></svg>`,
+        previews: ["Daily Log", "Budgets", "Reports"],
+        downloadUrl: "#download-spendwise-v2.4.1.apk"
+      },
+      {
+        id: "habit-builder",
+        name: "StreakFlow",
+        developer: "Pulse Habits",
+        category: "Productivity",
+        version: "v2.1.0",
+        size: "16 MB",
+        rating: "4.8",
+        downloads: "300K+",
+        featured: false,
+        tagline: "Build unbreakable daily routines with visual heatmaps & reminders.",
+        description: "Stay consistent with workouts, reading, coding, or hydration. StreakFlow gives you clean calendar heatmaps, flexible rest-day rules, and gentle nudges without clutter or ads.",
+        whatsNew: [
+          "New home-screen heatmap widget in matte black theme.",
+          "Custom streak freeze tokens for busy travel days.",
+          "Faster reminder scheduling with silent focus support."
+        ],
+        accent: "#00E676",
+        accent2: "#69F0AE",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+        previews: ["Today View", "Heatmap", "Reminders"],
+        downloadUrl: "#download-streakflow-v2.1.0.apk"
+      },
+      {
+        id: "pdf-scanner",
+        name: "ScanVault PDF",
+        developer: "DocuCore",
+        category: "Tools",
+        version: "v3.0.8",
+        size: "24 MB",
+        rating: "4.7",
+        downloads: "750K+",
+        featured: false,
+        tagline: "Crisp document scanner, auto edge-crop & watermark-free PDFs.",
+        description: "Turn receipts, ID cards, contracts, and handwritten notes into sharp PDF files in seconds. Features automatic perspective correction, shadow removal, and built-in offline OCR text copy.",
+        whatsNew: [
+          "Added instant multi-page book scan mode.",
+          "Sharper black-and-white document contrast filter.",
+          "Direct compress-to-target-size export (under 1 MB / 500 KB)."
+        ],
+        accent: "#00B8FF",
+        accent2: "#4F46E5",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>`,
+        previews: ["Smart Scan", "PDF Tools", "OCR Text"],
+        downloadUrl: "#download-scanvault-v3.0.8.apk"
+      },
+      {
+        id: "voice-recorder",
+        name: "EchoWave Studio",
+        developer: "Sonar Audio",
+        category: "Tools",
+        version: "v1.7.3",
+        size: "12 MB",
+        rating: "4.6",
+        downloads: "180K+",
+        featured: false,
+        tagline: "Studio-clear voice recorder with live noise suppression & WAV export.",
+        description: "Record crisp podcasts, voiceovers, lectures, and music ideas with real-time waveform monitoring. Cut silent gaps automatically and export cleanly in MP3, M4A, or lossless WAV.",
+        whatsNew: [
+          "Upgraded background fan & traffic noise reducer.",
+          "Added quick trim markers while recording live.",
+          "New instant share-to-editor workflow."
+        ],
+        accent: "#00F0FF",
+        accent2: "#00E676",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5M8 22h8"/></svg>`,
+        previews: ["Waveform", "Noise Cut", "Export Hub"],
+        downloadUrl: "#download-echowave-v1.7.3.apk"
+      },
+      {
+        id: "pixelcut-studio",
+        name: "PixelCut Reels",
+        developer: "FrameLab",
+        category: "Editing",
+        version: "v2.5.6",
+        size: "58 MB",
+        rating: "4.8",
+        downloads: "900K+",
+        featured: false,
+        tagline: "Fast vertical video editor with auto-captions & beat-sync cuts.",
+        description: "Create punchy Shorts and Reels with multi-layer timelines, smooth keyframe zooms, bold animated subtitles, and 60fps exports—all with zero forced watermarks.",
+        whatsNew: [
+          "Added 8 glowing caption styles tailored for dark aesthetics.",
+          "Auto beat-marker detection for background music tracks.",
+          "30% faster H.264 hardware export on mid-range phones."
+        ],
+        accent: "#FF4D94",
+        accent2: "#7C3AED",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg>`,
+        previews: ["Timeline", "Captions", "60fps Export"],
+        downloadUrl: "#download-pixelcut-v2.5.6.apk"
+      },
+      {
+        id: "cyber-tactics",
+        name: "Grid Tactics",
+        developer: "IronNode Games",
+        category: "Games",
+        version: "v1.4.0",
+        size: "49 MB",
+        rating: "4.8",
+        downloads: "120K+",
+        featured: false,
+        tagline: "Minimalist turn-based neon puzzle strategy. Easy to learn, deep to master.",
+        description: "Outsmart rogue drones across 60 handcrafted tactical boards. Plan chain combos, capture energy nodes, and climb daily challenge ranks—playable anytime without internet.",
+        whatsNew: [
+          "Added 15 new 'Overclock' campaign stages.",
+          "Undo-move preview before committing each turn.",
+          "Colorblind-friendly high-contrast unit icons."
+        ],
+        accent: "#FFB800",
+        accent2: "#00F0FF",
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17.5 2.5 2.5 4.5-5"/></svg>`,
+        previews: ["Campaign", "Daily Board", "Upgrades"],
+        downloadUrl: "#download-grid-tactics-v1.4.0.apk"
+      }
+    ];
+
+    const CATEGORIES = ["All", "Tools", "AI Apps", "Editing", "Games", "Productivity"];
+
+    /* =========================================
+       STATE
+       ========================================= */
+    let activeCategory = "All";
+    let activeTab = "home";
+    let searchQuery = "";
+    let selectedApp = null;
+    let downloadTimer = null;
+
+    /* =========================================
+       DOM REFS
+       ========================================= */
+    const heroSection = document.getElementById("heroSection");
+    const heroContainer = document.getElementById("heroContainer");
+    const categoryPills = document.getElementById("categoryPills");
+    const appGrid = document.getElementById("appGrid");
+    const sectionTitle = document.getElementById("sectionTitle");
+    const sectionCount = document.getElementById("sectionCount");
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    const brandLogo = document.getElementById("brandLogo");
+
+    const appModal = document.getElementById("appModal");
+    const modalClose = document.getElementById("modalClose");
+    const modalBody = document.getElementById("modalBody");
+    const modalKicker = document.getElementById("modalKicker");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const downloadBtnText = document.getElementById("downloadBtnText");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressStatus = document.getElementById("progressStatus");
+    const progressPct = document.getElementById("progressPct");
+    const progressFill = document.getElementById("progressFill");
+    const downloadNote = document.getElementById("downloadNote");
+
+    /* =========================================
+       HELPERS
+       ========================================= */
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function iconStyle(app) {
+      return `background: linear-gradient(135deg, ${app.accent}, ${app.accent2}); box-shadow: 0 8px 22px ${app.accent}33;`;
+    }
+
+    function renderIconContent(icon) {
+      if (typeof icon === "string" && icon.trim().startsWith("<svg")) {
+        return icon;
+      }
+      return `<span aria-hidden="true">${escapeHtml(icon || "📱")}</span>`;
+    }
+
+    function getFilteredApps() {
+      const q = searchQuery.trim().toLowerCase();
+      return APPS.filter((app) => {
+        // Tab-level constraint when "Apps" tab is selected on "All"
+        if (activeTab === "apps" && activeCategory === "All" && app.category === "Games") {
+          return false;
+        }
+        const matchCategory = activeCategory === "All" || app.category === activeCategory;
+        const matchSearch =
+          !q ||
+          app.name.toLowerCase().includes(q) ||
+          app.category.toLowerCase().includes(q) ||
+          app.developer.toLowerCase().includes(q) ||
+          (app.tagline || "").toLowerCase().includes(q);
+        return matchCategory && matchSearch;
+      });
+    }
+
+    /* =========================================
+       RENDER FUNCTIONS
+       ========================================= */
+    function renderHero() {
+      const featured = APPS.find((a) => a.featured) || APPS[0];
+      if (!featured) {
+        heroSection.classList.add("hidden");
+        return;
+      }
+
+      const showHero = activeTab === "home" && activeCategory === "All" && !searchQuery.trim();
+      heroSection.classList.toggle("hidden", !showHero);
+
+      heroContainer.innerHTML = `
+        <article class="hero-card" data-open-id="${escapeHtml(featured.id)}">
+          <div class="hero-top">
+            <div class="hero-icon" style="${iconStyle(featured)}">
+              ${renderIconContent(featured.icon)}
+            </div>
+            <div class="hero-info">
+              <div class="hero-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2Z"/>
+                </svg>
+                EDITOR'S CHOICE
+              </div>
+              <h2 class="hero-title">${escapeHtml(featured.name)}</h2>
+              <p class="hero-tagline">${escapeHtml(featured.tagline)}</p>
+            </div>
+          </div>
+          <div class="hero-bottom">
+            <div class="hero-stats">
+              <span class="stat-chip rating">${escapeHtml(featured.rating)} ★</span>
+              <span class="stat-chip">${escapeHtml(featured.size)}</span>
+              <span class="stat-chip verified">${escapeHtml(featured.version)}</span>
+            </div>
+            <button class="btn-hero" data-open-id="${escapeHtml(featured.id)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+              </svg>
+              GET / DOWNLOAD
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCategories() {
+      categoryPills.innerHTML = CATEGORIES.map((cat) => `
+        <button
+          class="cat-pill ${activeCategory === cat ? "active" : ""}"
+          data-category="${escapeHtml(cat)}"
+          aria-pressed="${activeCategory === cat}"
+        >
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+    }
+
+    function renderCatalog() {
+      const list = getFilteredApps();
+
+      if (searchQuery.trim()) {
+        sectionTitle.textContent = `Results for "${searchQuery.trim()}"`;
+      } else if (activeTab === "apps" && activeCategory === "All") {
+        sectionTitle.textContent = "All Apps";
+      } else if (activeCategory === "All") {
+        sectionTitle.textContent = "Trending Apps";
+      } else {
+        sectionTitle.textContent = activeCategory;
+      }
+
+      sectionCount.textContent = `${list.length} ${list.length === 1 ? "app" : "apps"}`;
+
+      if (!list.length) {
+        appGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+            <div class="empty-title">No apps found</div>
+            <p class="empty-text">Try a different keyword or switch back to all categories.</p>
+            <button class="btn-reset" id="resetFiltersBtn">Reset filters</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById("resetFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            searchQuery = "";
+            searchInput.value = "";
+            searchClear.classList.remove("visible");
+            activeCategory = "All";
+            activeTab = "home";
+            syncNavUI();
+            renderAll();
+          });
+        }
+        return;
+      }
+
+      appGrid.innerHTML = list.map((app, index) => `
+        <article
+          class="app-card"
+          style="animation-delay: ${Math.min(index * 35, 240)}ms"
+          data-open-id="${escapeHtml(app.id)}"
+          tabindex="0"
+          role="button"
+          aria-label="View details for ${escapeHtml(app.name)}"
+        >
+          <div class="app-icon-tile" style="${iconStyle(app)}">
+            ${renderIconContent(app.icon)}
+          </div>
+          <div class="app-meta">
+            <div class="app-name">${escapeHtml(app.name)}</div>
+            <div class="app-dev">${escapeHtml(app.developer)}</div>
+            <div class="app-sub">
+              <span class="cat-tag">${escapeHtml(app.category)}</span>
+              <span class="meta-rating">${escapeHtml(app.rating)} ★</span>
+              <span>${escapeHtml(app.size)}</span>
+            </div>
+          </div>
+          <button class="btn-get" data-open-id="${escapeHtml(app.id)}" aria-label="Get ${escapeHtml(app.name)}">
+            GET
+          </button>
+        </article>
+      `).join("");
+    }
+
+    function renderPreviews(app) {
+      const labels = app.previews && app.previews.length ? app.previews : ["Overview", "Dashboard", "Pro Mode"];
+      return labels.map((label, i) => `
+        <div class="mock-phone">
+          <div class="mock-glow" style="background: ${i % 2 === 0 ? app.accent : app.accent2};"></div>
+          <div class="mock-status">
+            <span>9:41</span>
+            <span class="mock-notch"></span>
+            <span>5G</span>
+          </div>
+          <div class="mock-ui">
+            <div class="mock-bar med" style="background: ${app.accent}88;"></div>
+            <div class="mock-bar short"></div>
+            <div class="mock-card">
+              ${i === 1 ? `
+                <div class="mock-chart">
+                  <div class="mock-col" style="height: 45%; background: ${app.accent};"></div>
+                  <div class="mock-col" style="height: 82%; background: ${app.accent2};"></div>
+                  <div class="mock-col" style="height: 60%; background: ${app.accent};"></div>
+                  <div class="mock-col" style="height: 95%; background: #00E676;"></div>
+                </div>
+              ` : `
+                <div class="mock-bar med"></div>
+                <div class="mock-bar short" style="background: ${app.accent2}66;"></div>
+                <div class="mock-bar"></div>
+              `}
+            </div>
+            <div class="mock-card">
+              <div class="mock-bar short" style="background: rgba(255,255,255,0.22);"></div>
+              <div class="mock-bar med"></div>
+            </div>
+          </div>
+          <div class="mock-label">${escapeHtml(label)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderHero();
+      renderCategories();
+      renderCatalog();
+    }
+
+    function syncNavUI() {
+      document.querySelectorAll("[data-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      });
+    }
+
+    /* =========================================
+       MODAL & SIMULATED DOWNLOAD LOGIC
+       ========================================= */
+    function resetDownloadUI() {
+      if (downloadTimer) {
+        clearInterval(downloadTimer);
+        downloadTimer = null;
+      }
+      downloadBtn.style.display = "flex";
+      downloadBtn.disabled = false;
+      downloadBtnText.textContent = "DOWNLOAD APK";
+      progressWrap.classList.remove("active");
+      progressFill.style.width = "0%";
+      progressPct.textContent = "0%";
+      progressStatus.textContent = "Downloading...";
+      downloadNote.textContent = "SHA-256 checked • Fast direct mirror • Free & safe";
+    }
+
+    function openModal(appId) {
+      const app = APPS.find((a) => a.id === appId);
+      if (!app) return;
+
+      selectedApp = app;
+      resetDownloadUI();
+      modalKicker.textContent = app.featured ? "Editor's Choice • Verified APK" : `${app.category} • Verified APK`;
+
+      modalBody.innerHTML = `
+        <div class="detail-header">
+          <div class="detail-icon" style="${iconStyle(app)}">
+            ${renderIconContent(app.icon)}
+          </div>
+          <div>
+            <h2 class="detail-title" id="modalTitle">${escapeHtml(app.name)}</h2>
+            <div class="detail-dev">${escapeHtml(app.developer)}</div>
+            <div class="detail-cat-row">
+              <span class="detail-pill">${escapeHtml(app.category)}</span>
+              <span class="detail-pill">No Ads</span>
+              <span class="detail-pill">Android 8.0+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-stats">
+          <div>
+            <div class="d-stat-val gold">${escapeHtml(app.rating)} ★</div>
+            <div class="d-stat-label">Rating</div>
+          </div>
+          <div>
+            <div class="d-stat-val">${escapeHtml(app.downloads)}</div>
+            <div class="d-stat-label">Downloads</div>
+          </div>
+          <div>
+            <div class="d-stat-val">${escapeHtml(app.size)}</div>
+            <div class="d-stat-label">Size</div>
+          </div>
+          <div>
+            <div class="d-stat-val">${escapeHtml(app.version)}</div>
+            <div class="d-stat-label">Version</div>
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h3 class="detail-heading">Preview</h3>
+          <div class="preview-strip">
+            ${renderPreviews(app)}
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h3 class="detail-heading">About this app</h3>
+          <p class="detail-desc">${escapeHtml(app.description)}</p>
+        </div>
+
+        <div class="detail-block">
+          <h3 class="detail-heading">What's New in ${escapeHtml(app.version)}</h3>
+          <ul class="whats-new-list">
+            ${(app.whatsNew || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      modalBody.scrollTop = 0;
+      appModal.classList.add("open");
+      appModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      appModal.classList.remove("open");
+      appModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (downloadTimer) {
+        clearInterval(downloadTimer);
+        downloadTimer = null;
+      }
+      selectedApp = null;
+    }
+
+    function triggerDownload() {
+      if (!selectedApp || downloadTimer) return;
+
+      const targetApp = selectedApp;
+      downloadBtn.style.display = "none";
+      progressWrap.classList.add("active");
+      progressStatus.textContent = `Downloading ${targetApp.name}...`;
+      progressFill.style.width = "0%";
+      progressPct.textContent = "0%";
+
+      let progress = 0;
+      downloadTimer = setInterval(() => {
+        progress = Math.min(100, progress + Math.floor(Math.random() * 14) + 8);
+        progressFill.style.width = `${progress}%`;
+        progressPct.textContent = `${progress}%`;
+
+        if (progress >= 100) {
+          clearInterval(downloadTimer);
+          downloadTimer = null;
+          progressStatus.textContent = "Download ready!";
+          downloadNote.textContent = `Starting ${targetApp.name} ${targetApp.version} (${targetApp.size})...`;
+
+          const url = targetApp.downloadUrl || "";
+          if (url && !url.startsWith("#")) {
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${targetApp.id}-${targetApp.version}.apk`;
+            a.rel = "noopener";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } else {
+            downloadNote.textContent = `Demo complete! Replace downloadUrl in APPS to link your real APK.`;
+          }
+
+          setTimeout(() => {
+            if (selectedApp && selectedApp.id === targetApp.id) {
+              progressWrap.classList.remove("active");
+              downloadBtn.style.display = "flex";
+              downloadBtnText.textContent = "DOWNLOAD AGAIN";
+            }
+          }, 2200);
+        }
+      }, 150);
+    }
+
+    /* =========================================
+       EVENT LISTENERS
+       ========================================= */
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle("visible", searchQuery.length > 0);
+      renderHero();
+      renderCatalog();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      searchClear.classList.remove("visible");
+      searchInput.focus();
+      renderHero();
+      renderCatalog();
+    });
+
+    categoryPills.addEventListener("click", (e) => {
+      const pill = e.target.closest("[data-category]");
+      if (!pill) return;
+      activeCategory = pill.dataset.category;
+      if (activeCategory === "Games") {
+        activeTab = "games";
+      } else if (activeTab === "games" && activeCategory !== "Games") {
+        activeTab = "apps";
+      }
+      syncNavUI();
+      renderAll();
+    });
+
+    document.addEventListener("click", (e) => {
+      const opener = e.target.closest("[data-open-id]");
+      if (opener && !appModal.contains(opener)) {
+        openModal(opener.dataset.openId);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && appModal.classList.contains("open")) {
+        closeModal();
+      }
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("app-card")) {
+        e.preventDefault();
+        openModal(e.target.dataset.openId);
+      }
+    });
+
+    modalClose.addEventListener("click", closeModal);
+    appModal.addEventListener("click", (e) => {
+      if (e.target === appModal) closeModal();
+    });
+
+    downloadBtn.addEventListener("click", triggerDownload);
+
+    function handleTabSwitch(tab) {
+      if (tab === "search") {
+        activeTab = "search";
+        syncNavUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(() => searchInput.focus(), 180);
+        return;
+      }
+
+      activeTab = tab;
+      if (tab === "home") {
+        activeCategory = "All";
+        searchQuery = "";
+        searchInput.value = "";
+        searchClear.classList.remove("visible");
+      } else if (tab === "apps") {
+        if (activeCategory === "Games") activeCategory = "All";
+      } else if (tab === "games") {
+        activeCategory = "Games";
+      }
+
+      syncNavUI();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => handleTabSwitch(btn.dataset.tab));
+    });
+
+    brandLogo.addEventListener("click", (e) => {
+      e.preventDefault();
+      handleTabSwitch("home");
+    });
+
+    /* Initial Render */
+    renderAll();
+  </script>
+</body>
+</html>
