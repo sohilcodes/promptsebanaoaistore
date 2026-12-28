@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D10" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>NovaStore — Protected Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0B0D10;
+      --card: #141820;
+      --surface: #1A202B;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F7FB;
+      --muted: #98A2B3;
+      --dim: #6B7689;
+      --cyan: #00F0FF;
+      --cyan-soft: rgba(0, 240, 255, 0.12);
+      --gold: #FFB800;
+      --emerald: #00E676;
+      --emerald-soft: rgba(0, 230, 118, 0.14);
+      --danger: #FF5252;
+      --danger-soft: rgba(255, 82, 82, 0.12);
+      --radius: 16px;
+      --pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(800px 360px at 10% -5%, rgba(0, 240, 255, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 48px;
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 16, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--cyan-soft);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .brand span { color: var(--cyan); }
+
+    .badge-secure {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--pill);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      color: var(--emerald);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding-top: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0E1218;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+    }
+
+    textarea { resize: vertical; min-height: 76px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-group input {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.16s, filter 0.16s, background 0.16s;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn {
+      height: 43px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #051317;
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #05160C;
+      box-shadow: 0 6px 20px rgba(0, 230, 118, 0.28);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(255, 82, 82, 0.3);
+      height: 34px;
+      padding: 0 12px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cyan);
+    }
+
+    /* Live Preview Card */
+    .preview-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #0E1218;
+      border: 1px solid rgba(0, 240, 255, 0.24);
+    }
+
+    .preview-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--cyan), #0066FF);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 1.5rem;
+    }
+
+    .preview-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-meta { flex: 1; min-width: 0; }
+    .preview-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-dev { font-size: 0.8rem; color: var(--muted); }
+    .preview-sub { font-size: 0.76rem; color: var(--dim); margin-top: 5px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .preview-sub .gold { color: var(--gold); font-weight: 700; }
+
+    .preview-get {
+      padding: 7px 14px;
+      border-radius: var(--pill);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--emerald);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .screens-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-top: 12px;
+      padding-bottom: 4px;
+    }
+
+    .screens-strip img {
+      height: 120px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Queue list */
+    .queue-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0E1218;
+      border: 1px solid var(--border);
+    }
+
+    .queue-item img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .queue-info { flex: 1; min-width: 0; }
+    .queue-name { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-meta { font-size: 0.75rem; color: var(--muted); }
+
+    .empty {
+      text-align: center;
+      padding: 20px;
+      color: var(--dim);
+      font-size: 0.85rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1B2230;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 18px;
+      border-radius: var(--pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s;
+      opacity: 0;
+      z-index: 99;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.ok { border-color: rgba(0, 230, 118, 0.5); color: var(--emerald); }
+    .toast.err { border-color: rgba(255, 82, 82, 0.5); color: var(--danger); }
+
+    @media (min-width: 720px) {
+      .row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-dot">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </span>
+        Nova<span>Admin</span>
+      </div>
+      <div class="badge-secure">Protected API</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. AUTH KEY -->
+    <section class="panel">
+      <div class="panel-title">1. Admin Secret Key</div>
+      <p class="panel-sub">Wahi <code>ADMIN_SECRET</code> daalo jo Vercel Environment Variables mein set kiya hai. Ye code mein save nahi hota.</p>
+      <div class="inline-group">
+        <input type="password" id="adminKey" placeholder="Enter your ADMIN_SECRET..." autocomplete="off" />
+        <button class="btn btn-ghost" id="toggleKeyBtn" type="button">Show</button>
+        <button class="btn btn-danger" id="clearKeyBtn" type="button">Lock</button>
+      </div>
+      <label class="check-row" style="text-transform:none; letter-spacing:0; font-weight:500;">
+        <input type="checkbox" id="rememberKey" />
+        Remember only for this browser tab (clears when tab closes)
+      </label>
+    </section>
+
+    <!-- 2. PLAY STORE AUTO-FETCH -->
+    <section class="panel">
+      <div class="panel-title">2. Auto-Fetch from Google Play Store</div>
+      <p class="panel-sub">Play Store app link ya package ID (e.g., <code>com.whatsapp</code>) paste karo — saari details automatic fill ho jayengi.</p>
+      <div class="inline-group">
+        <input type="url" id="playUrlInput" placeholder="https://play.google.com/store/apps/details?id=..." />
+        <button class="btn btn-cyan" id="fetchBtn" type="button">Auto-Fetch Details</button>
+      </div>
+    </section>
+
+    <!-- 3. LIVE PREVIEW + EDIT FORM -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>3. Review & Edit App Details</span>
+        <button class="btn btn-ghost" id="resetFormBtn" type="button" style="height:32px; font-size:0.76rem; padding:0 12px;">Clear Form</button>
+      </div>
+      <p class="panel-sub">Auto-fetch ke baad yahan preview dekho. Agar custom APK link hai to <strong>Download URL</strong> replace kar do.</p>
+
+      <div class="preview-card" id="previewCard" style="margin-bottom:16px;"></div>
+      <div class="screens-strip" id="screensStrip"></div>
+
+      <form id="appForm" class="row" style="margin-top:14px;">
+        <div class="row cols-2">
+          <div>
+            <label for="fName">App Name *</label>
+            <input id="fName" required placeholder="e.g., NovaMind AI" />
+          </div>
+          <div>
+            <label for="fDev">Developer *</label>
+            <input id="fDev" required placeholder="e.g., Vertex Labs" />
+          </div>
+        </div>
+
+        <div class="row cols-4">
+          <div>
+            <label for="fCat">Category</label>
+            <select id="fCat">
+              <option value="Tools">Tools</option>
+              <option value="AI Apps">AI Apps</option>
+              <option value="Editing">Editing</option>
+              <option value="Games">Games</option>
+              <option value="Productivity">Productivity</option>
+            </select>
+          </div>
+          <div>
+            <label for="fVersion">Version</label>
+            <input id="fVersion" placeholder="v1.0.0" />
+          </div>
+          <div>
+            <label for="fSize">File Size</label>
+            <input id="fSize" placeholder="24 MB" />
+          </div>
+          <div>
+            <label for="fRating">Rating</label>
+            <input id="fRating" placeholder="4.8" />
+          </div>
+        </div>
+
+        <div class="row cols-2">
+          <div>
+            <label for="fDownloads">Downloads</label>
+            <input id="fDownloads" placeholder="100K+" />
+          </div>
+          <div>
+            <label for="fIcon">Icon URL (or Emoji)</label>
+            <input id="fIcon" placeholder="https://... or 🚀" />
+          </div>
+        </div>
+
+        <div>
+          <label for="fDownloadUrl">Download URL (HTTPS only — Play Store link or GitHub Release APK) *</label>
+          <input id="fDownloadUrl" type="url" required placeholder="https://github.com/user/repo/releases/download/..." />
+        </div>
+
+        <div>
+          <label for="fTagline">Short Tagline</label>
+          <input id="fTagline" placeholder="One-line summary shown in cards and hero banner." />
+        </div>
+
+        <div>
+          <label for="fDesc">Description</label>
+          <textarea id="fDesc" placeholder="Detailed app description..."></textarea>
+        </div>
+
+        <div>
+          <label for="fWhatsNew">What's New (one bullet per line)</label>
+          <textarea id="fWhatsNew" placeholder="Bug fixes&#10;Faster performance"></textarea>
+        </div>
+
+        <label class="check-row" style="text-transform:none; letter-spacing:0; font-weight:600; color:var(--gold);">
+          <input type="checkbox" id="fFeatured" />
+          Set as Hero Banner (EDITOR'S CHOICE)
+        </label>
+
+        <div class="inline-group" style="margin-top:6px;">
+          <button class="btn btn-emerald" type="submit">Add to Queue</button>
+          <button class="btn btn-cyan" type="button" id="copySingleBtn">Copy Single JS Object</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. EXPORT QUEUE -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>4. Export Queue (<span id="queueCount">0</span>)</span>
+        <div class="inline-group">
+          <button class="btn btn-ghost" type="button" id="copyAllJsonBtn" style="height:34px; font-size:0.78rem; padding:0 12px;">Copy apps.json</button>
+          <button class="btn btn-emerald" type="button" id="downloadJsonBtn" style="height:34px; font-size:0.78rem; padding:0 14px;">Download apps.json</button>
+        </div>
+      </div>
+      <p class="panel-sub">Download ki hui <code>apps.json</code> seedha GitHub repo mein upload/commit karo — Vercel 10 sec mein site update kar dega.</p>
+      <div class="queue-list" id="queueList">
+        <div class="empty">Abhi queue empty hai. Upar Play Store URL paste karke app add karo.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const adminKeyInput = el("adminKey");
+    const rememberKey = el("rememberKey");
+    const playUrlInput = el("playUrlInput");
+    const fetchBtn = el("fetchBtn");
+    const appForm = el("appForm");
+    const previewCard = el("previewCard");
+    const screensStrip = el("screensStrip");
+    const queueList = el("queueList");
+    const queueCount = el("queueCount");
+    const toastEl = el("toast");
+
+    let currentScreenshots = [];
+    let appQueue = [];
+    let toastTimer = null;
+
+    // Load saved session key/queue safely
+    try {
+      const savedKey = sessionStorage.getItem("nova_admin_key");
+      if (savedKey) {
+        adminKeyInput.value = savedKey;
+        rememberKey.checked = true;
+      }
+      const savedQueue = localStorage.getItem("nova_admin_queue");
+      if (savedQueue) appQueue = JSON.parse(savedQueue) || [];
+    } catch {}
+
+    function showToast(msg, type = "ok") {
+      toastEl.textContent = msg;
+      toastEl.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.className = "toast"; }, 2800);
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafeHttpsUrl(url) {
+      if (!url) return false;
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function mapCategory(genre = "") {
+      const g = genre.toLowerCase();
+      if (g.includes("ai") || g.includes("artificial")) return "AI Apps";
+      if (g.includes("game") || g.includes("action") || g.includes("arcade") || g.includes("puzzle") || g.includes("racing") || g.includes("strategy")) return "Games";
+      if (g.includes("photo") || g.includes("video") || g.includes("edit") || g.includes("art")) return "Editing";
+      if (g.includes("productiv") || g.includes("finance") || g.includes("business") || g.includes("notes")) return "Productivity";
+      return "Tools";
+    }
+
+    function buildAppObject() {
+      const name = el("fName").value.trim();
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `app-${Date.now()}`;
+      return {
+        id,
+        name,
+        developer: el("fDev").value.trim() || "Unknown Developer",
+        category: el("fCat").value,
+        version: el("fVersion").value.trim() || "Latest",
+        size: el("fSize").value.trim() || "Varies",
+        rating: el("fRating").value.trim() || "4.5",
+        downloads: el("fDownloads").value.trim() || "10K+",
+        featured: el("fFeatured").checked,
+        tagline: el("fTagline").value.trim() || "Fast and clean Android app.",
+        description: el("fDesc").value.trim() || "Discover and download verified Android apps.",
+        whatsNew: el("fWhatsNew").value
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        accent: "#00F0FF",
+        accent2: "#00E676",
+        icon: el("fIcon").value.trim() || "📱",
+        screenshots: currentScreenshots.slice(0, 5),
+        downloadUrl: el("fDownloadUrl").value.trim()
+      };
+    }
+
+    function renderPreview() {
+      const app = buildAppObject();
+      const iconHtml = isSafeHttpsUrl(app.icon)
+        ? `<img src="${escapeHtml(app.icon)}" alt="icon" loading="lazy" />`
+        : escapeHtml(app.icon || "📱");
+
+      previewCard.innerHTML = `
+        <div class="preview-icon">${iconHtml}</div>
+        <div class="preview-meta">
+          <div class="preview-name">${escapeHtml(app.name || "App Name Preview")}</div>
+          <div class="preview-dev">${escapeHtml(app.developer)}</div>
+          <div class="preview-sub">
+            <span>${escapeHtml(app.category)}</span>
+            <span class="gold">${escapeHtml(app.rating)} ★</span>
+            <span>${escapeHtml(app.size)}</span>
+            <span>${escapeHtml(app.version)}</span>
+          </div>
+        </div>
+        <div class="preview-get">GET</div>
+      `;
+
+      screensStrip.innerHTML = currentScreenshots
+        .filter((url) => isSafeHttpsUrl(url))
+        .map((url) => `<img src="${escapeHtml(url)}" alt="screenshot" loading="lazy" />`)
+        .join("");
+    }
+
+    function saveQueue() {
+      try { localStorage.setItem("nova_admin_queue", JSON.stringify(appQueue)); } catch {}
+    }
+
+    function renderQueue() {
+      queueCount.textContent = appQueue.length;
+      if (!appQueue.length) {
+        queueList.innerHTML = `<div class="empty">Abhi queue empty hai. Upar Play Store URL paste karke app add karo.</div>`;
+        return;
+      }
+
+      queueList.innerHTML = appQueue.map((app, i) => `
+        <div class="queue-item">
+          ${isSafeHttpsUrl(app.icon)
+            ? `<img src="${escapeHtml(app.icon)}" alt="" />`
+            : `<div style="width:40px;height:40px;border-radius:10px;background:#1A202B;display:grid;place-items:center;">${escapeHtml(app.icon || "📱")}</div>`}
+          <div class="queue-info">
+            <div class="queue-name">${escapeHtml(app.name)} ${app.featured ? "⭐" : ""}</div>
+            <div class="queue-meta">${escapeHtml(app.category)} • ${escapeHtml(app.version)} • ${escapeHtml(app.size)}</div>
+          </div>
+          <button class="btn-danger" data-remove="${i}" type="button">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    // Auth key handlers
+    function syncKeyStorage() {
+      try {
+        if (rememberKey.checked && adminKeyInput.value.trim()) {
+          sessionStorage.setItem("nova_admin_key", adminKeyInput.value.trim());
+        } else {
+          sessionStorage.removeItem("nova_admin_key");
+        }
+      } catch {}
+    }
+
+    adminKeyInput.addEventListener("input", syncKeyStorage);
+    rememberKey.addEventListener("change", syncKeyStorage);
+
+    el("toggleKeyBtn").addEventListener("click", () => {
+      const isPass = adminKeyInput.type === "password";
+      adminKeyInput.type = isPass ? "text" : "password";
+      el("toggleKeyBtn").textContent = isPass ? "Hide" : "Show";
+    });
+
+    el("clearKeyBtn").addEventListener("click", () => {
+      adminKeyInput.value = "";
+      rememberKey.checked = false;
+      syncKeyStorage();
+      showToast("Admin key cleared & locked.", "ok");
+    });
+
+    // Auto-Fetch from /api/fetch-playstore
+    fetchBtn.addEventListener("click", async () => {
+      const key = adminKeyInput.value.trim();
+      const url = playUrlInput.value.trim();
+
+      if (!key) return showToast("Pehle ADMIN_SECRET enter karo.", "err");
+      if (!url) return showToast("Play Store URL ya package ID paste karo.", "err");
+
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = "Fetching...";
+
+      try {
+        const res = await fetch(`/api/fetch-playstore?url=${encodeURIComponent(url)}`, {
+          headers: { "x-admin-key": key }
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        el("fName").value = data.name || "";
+        el("fDev").value = data.developer || "";
+        el("fCat").value = mapCategory(data.category || "");
+        el("fVersion").value = data.version || "Latest";
+        el("fSize").value = data.size || "Varies";
+        el("fRating").value = data.rating || "4.5";
+        el("fDownloads").value = data.downloads || "10K+";
+        el("fIcon").value = isSafeHttpsUrl(data.icon) ? data.icon : "";
+        el("fDownloadUrl").value = isSafeHttpsUrl(data.playStoreUrl) ? data.playStoreUrl : "";
+        el("fTagline").value = data.tagline || "";
+        el("fDesc").value = data.description || "";
+        el("fWhatsNew").value = Array.isArray(data.whatsNew) ? data.whatsNew.join("\n") : "";
+        currentScreenshots = Array.isArray(data.screenshots) ? data.screenshots.filter(isSafeHttpsUrl) : [];
+
+        renderPreview();
+        showToast(`${data.name} auto-filled!`, "ok");
+      } catch (err) {
+        showToast(`Fetch failed: ${err.message}`, "err");
+      } finally {
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = "Auto-Fetch Details";
+      }
+    });
+
+    // Live preview updates on edit
+    appForm.addEventListener("input", renderPreview);
+    el("fCat").addEventListener("change", renderPreview);
+
+    el("resetFormBtn").addEventListener("click", () => {
+      appForm.reset();
+      currentScreenshots = [];
+      renderPreview();
+    });
+
+    // Add to Queue
+    appForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const app = buildAppObject();
+      if (!isSafeHttpsUrl(app.downloadUrl)) {
+        return showToast("Download URL sirf https:// hona chahiye!", "err");
+      }
+      if (app.featured) {
+        appQueue.forEach((a) => { a.featured = false; });
+      }
+      appQueue.unshift(app);
+      saveQueue();
+      renderQueue();
+      showToast(`${app.name} queue mein add ho gaya!`, "ok");
+    });
+
+    // Copy Single JS Object
+    el("copySingleBtn").addEventListener("click", async () => {
+      const app = buildAppObject();
+      if (!app.name) return showToast("Pehle App Name bharo.", "err");
+      if (!isSafeHttpsUrl(app.downloadUrl)) return showToast("Valid https:// Download URL chahiye.", "err");
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(app, null, 2) + ",");
+        showToast("Single app object copied!", "ok");
+      } catch {
+        showToast("Clipboard permission denied.", "err");
+      }
+    });
+
+    // Remove from Queue
+    queueList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove]");
+      if (!btn) return;
+      appQueue.splice(Number(btn.dataset.remove), 1);
+      saveQueue();
+      renderQueue();
+    });
+
+    // Copy All apps.json
+    el("copyAllJsonBtn").addEventListener("click", async () => {
+      if (!appQueue.length) return showToast("Queue empty hai.", "err");
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(appQueue, null, 2));
+        showToast("apps.json copied to clipboard!", "ok");
+      } catch {
+        showToast("Clipboard permission denied.", "err");
+      }
+    });
+
+    // Download apps.json
+    el("downloadJsonBtn").addEventListener("click", () => {
+      if (!appQueue.length) return showToast("Queue empty hai.", "err");
+      const blob = new Blob([JSON.stringify(appQueue, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "apps.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("apps.json downloaded!", "ok");
+    });
+
+    renderPreview();
+    renderQueue();
+  </script>
+</body>
+</html>
