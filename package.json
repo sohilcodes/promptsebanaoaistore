@@ -1,0 +1,8 @@
+{
+  "name": "novastore",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "google-play-scraper": "^9.1.1"
+  }
+}
